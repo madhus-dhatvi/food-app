@@ -1,6 +1,8 @@
 import { registerRootComponent } from 'expo';
-
 import App from './App';
+import FoodDetailScreen from './screens/FoodDetailsScreen';
+import YourOrderScreen from './screens/YourOrderScreen';
+import HomeScreen from './screens/HomeScreen';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
