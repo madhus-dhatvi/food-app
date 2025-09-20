@@ -20,47 +20,61 @@ const DeliverToScreen = ({ navigation }) => {
         setCity("Tadepalligudem");
         setPhone("7386852158");
     };
+const handleProceed = async () => {
+  try {
+    const res = await fetch("http://192.168.1.12:5000/api/address/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, address, city, phone }),
+    });
 
-    const handleProceed = () => {
-        navigation.navigate("OrderSummary", {
-            name,
-            address,
-            city,
-            phone,
-        });
-    };
+    const data = await res.json(); // parse JSON directly
+    console.log("🔎 Response JSON:", data);
 
+    if (res.ok) {
+      console.log("✅ Address saved:", data);
+      navigation.navigate("OrderSummary", { name, address, city, phone });
+    } else {
+      alert(data.message || "Failed to save address");
+    }
+  } catch (err) {
+    console.log("Error saving address:", err);
+    alert("Failed to save address");
+  }
+};
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Deliver to</Text>
+    <View style={styles.container}>
 
-            <Text style={styles.label}>Name:</Text>
-            <TextInput style={styles.input} value={name} onChangeText={setName} />
+    <Text style={styles.title}>Deliver to</Text>
 
-            <Text style={styles.label}>Address:</Text>
-            <TextInput style={styles.input} value={address} onChangeText={setAddress} />
+    <Text style={styles.label}>Name:</Text>
+    <TextInput style={styles.input} value={name} onChangeText={setName} />
 
-            <Text style={styles.label}>City:</Text>
-            <TextInput style={styles.input} value={city} onChangeText={setCity} />
+    <Text style={styles.label}>Address:</Text>
+    <TextInput style={styles.input} value={address} onChangeText={setAddress} />
 
-            <Text style={styles.label}>Phone:</Text>
-            <TextInput
-                style={styles.input}
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-            />
+    <Text style={styles.label}>City:</Text>
+    <TextInput style={styles.input} value={city} onChangeText={setCity} />
 
-            <Text style={styles.or}>OR</Text>
+    <Text style={styles.label}>Phone:</Text>
+    <TextInput
+        style={styles.input}
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+    />
 
-            <TouchableOpacity style={styles.profileBtn} onPress={useProfileDetails}>
-                <Text>Use my profile details</Text>
-            </TouchableOpacity>
+    <Text style={styles.or}>OR</Text>
 
-            <TouchableOpacity style={styles.proceedBtn} onPress={handleProceed}>
-                <Text style={styles.proceedText}>Proceed</Text>
-            </TouchableOpacity>
-        </View>
+    <TouchableOpacity style={styles.profileBtn} onPress={useProfileDetails}>
+        <Text>Use my profile details</Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity style={styles.proceedBtn} onPress={handleProceed}>
+        <Text style={styles.proceedText}>Proceed</Text>
+    </TouchableOpacity>
+    </View>
+
     );
 };
 

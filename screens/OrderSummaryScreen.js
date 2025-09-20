@@ -11,7 +11,9 @@ const OrderSummaryScreen = ({ navigation, route }) => {
             {/* Order details */}
             <View style={styles.card}>
                 <Text style={styles.subtitle}>Order details</Text>
-                {cart.map((item) => <OrderSummaryCart item={item} />)}
+              {cart.map((item, index) => (
+               <OrderSummaryCart key={item._id || index} item={item} />
+               ))}
                 {/* <FlatList data={cart} keyExtractor={() => new Date().toString() + Math.random().toString()} renderItem={(cartData) => { <OrderSummaryCart item={cartData.item} /> }} /> */}
                 <Text>Sub total: ₦1,300</Text>
                 <Text>Delivery fee: ₦1,100</Text>
@@ -28,7 +30,15 @@ const OrderSummaryScreen = ({ navigation, route }) => {
 
             {/* Proceed Button */}
             <TouchableOpacity style={styles.payBtn} onPress={() => {
-                navigation.navigate("PaymentScreen");
+                navigation.navigate("PaymentScreen",
+                    {
+                        name,
+                       address,
+                        city,
+                        phone,
+                    }
+                    
+                );
             }}>
                 <Text style={styles.payText}>Proceed to payment</Text>
             </TouchableOpacity>

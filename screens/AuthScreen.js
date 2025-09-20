@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import {
   View,
   Text,
@@ -14,12 +16,50 @@ export default function AuthScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const onSubmit = () => {
-    if (mode == "signin") { navigation.navigate('HomeTabs'); }
-    else {
-      setMode("signin");
+const onSubmit = async () => {
+  try {
+    let url = "http://192.168.1.12:5000/api/auth";
+
+    if (mode === "signup") {
+      const res = await fetch(`${url}/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, email, password }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert("Signup Successful! Please login.");
+        setMode("signin");
+      } else {
+        alert(data.message || "Signup failed");
+      }
+    } else {
+      const res = await fetch(`${url}/signin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+      console.log("Login API Response:", data); // 👈 Debug log
+
+      if (res.ok && data.user && data.user?._id) {
+        // ✅ The fix: Convert values to strings before saving
+        await AsyncStorage.setItem("userId", String(data.user._id));
+        await AsyncStorage.setItem("token", String(data.token));
+
+        alert("Login Successful");
+        navigation.navigate("HomeTabs", { user: data.user });
+      } else {
+        alert(data.message || "Login failed");
+      }
     }
-  };
+  } catch (error) {
+    console.log("Error:", error);
+    alert("Something went wrong");
+  }
+};
 
   return (
     <View style={styles.container}>
